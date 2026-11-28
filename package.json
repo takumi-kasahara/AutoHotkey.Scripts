@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "lint": "prettier --write . && markdownlint-cli2 --fix ."
+    "lint": "prettier --write . && markdownlint-cli2 --fix {,**/}*.md"
   },
   "devDependencies": {
     "markdownlint-cli2": "^0.24.2",

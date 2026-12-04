@@ -47,18 +47,29 @@ ContextMenu_Edit(input)
   {
     ctxUrl := ContextMenu()
     if urls.Length == 1
+    {
       ctxUrl.Add("Edit", Edit_Hyperlink.Bind(Url_GetTitle.Bind(urls[1])))
+      ctxUrl.Add("Copy as Plaintext", () => Gui_TextView(Stream(urls).ToArray(url => Url_Decode(url))))
+      ctxUrl.Add("Copy as Markdown", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_MarkdownLink(Url_Decode(url)))))
+      ctxUrl.Add("Copy as Excel", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_ExcelHyperlink(Url_Decode(url)))))
+      ctxUrl.AddSeparator()
+      ctxUrl.Add("Download", Dialog_Download.Bind(urls[1]))
+      ctxUrl.Add("Save", Dialog_SaveUrl.Bind(urls[1]))
+    }
     else
     {
       ctxEdit := ContextMenu()
       for url in urls
         ctxEdit.Add(Format("{:-3}{}", (StrLen(A_Index) == 1 ? "&" : "") A_Index, Url_Decode(url)), Edit_Hyperlink.Bind(Url_GetTitle.Bind(url)))
       ctxUrl.AddSubMenu("Edit", ctxEdit)
+      ctxUrl.AddSeparator()
+      ctxUrl.Add("Copy as Plaintext", () => Gui_TextView(Stream(urls).ToArray(url => Url_Decode(url))))
+      ctxUrl.Add("Copy as Markdown List", () => Gui_TextView(Stream(urls).ToArray(url => "- " ConvertTo_MarkdownLink(Url_Decode(url))), "md"))
+      ctxUrl.Add("Copy as Markdown List (Ordered)", () => Gui_TextView(Stream(urls).ToArray((index, url) => index ". " ConvertTo_MarkdownLink(Url_Decode(url))), "md"))
+      ctxUrl.Add("Copy as Excel", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_ExcelHyperlink(Url_Decode(url)))))
+      ctxUrl.Add("Download", Dialog_Download.Bind(urls*))
+      ctxUrl.Add("Save", Dialog_SaveUrl.Bind(urls*))
     }
-    ctxUrl.AddSeparator()
-    ctxUrl.Add("Copy as Plaintext", () => Gui_TextView(Stream(urls).ToArray(url => Url_Decode(url))))
-    ctxUrl.Add("Copy as Markdown", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_MarkdownLink(Url_Decode(url)))))
-    ctxUrl.Add("Copy as Excel", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_ExcelHyperlink(Url_Decode(url)))))
     ctx.AddSubMenu(Format("URL ({})", urls.Length), ctxUrl)
     ctx.AddSeparator()
   }
@@ -85,12 +96,12 @@ ContextMenu_Edit(input)
       ctxLink.Add("Copy Link as HTML List", () => Gui_TextView(Document_CreateListElement(links), "html"))
       ctxLink.Add("Copy Link as HTML List (Ordered)", () => Gui_TextView(Document_CreateOrderedListElement(links), "html"))
       ctxLink.Add("Copy Link as Markdown List", () => Gui_TextView(Stream(links).ToArray(link => "- " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
-      ctxLink.Add("Copy Link as Markdown List (Ordered)", () => Gui_TextView(Stream(links).ToArray(link => "1. " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
+      ctxLink.Add("Copy Link as Markdown List (Ordered)", () => Gui_TextView(Stream(links).ToArray((index, link) => index ". " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
       ctxLink.Add("Copy Link as Excel", () => Gui_TextView(Stream(links).ToArray(link => ConvertTo_ExcelHyperlink(link.href, link.text))))
     }
     ctxLink.AddSeparator()
-    ctxLink.Add("Download", Dialog_Download.Bind(links))
-    ctxLink.Add("Save", Dialog_SaveUrl.Bind(links))
+    ctxLink.Add("Download", Dialog_Download.Bind(links*))
+    ctxLink.Add("Save", Dialog_SaveUrl.Bind(links*))
     ctx.AddSubMenu(Format("Links ({})", links.Length), ctxLink)
     ctx.AddSeparator()
   }

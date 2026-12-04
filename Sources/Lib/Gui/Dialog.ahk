@@ -30,18 +30,26 @@ Dialog_Save(text, extension := "txt")
   return true
 }
 /**
- * @param {Array<{ href: String, text: String }>} links
+ * @param {Func | BoundFunc | string | {href: String, text: String}} links
  */
-Dialog_SaveUrl(links)
+Dialog_SaveUrl(links*)
 {
   if links.Length == 0
     return
   if links.Length == 1
   {
-    path := FileSelect("S" 0x10, Path_Combine(A_Desktop, Path_Escape(links[1].text) ".url"), "Create Shortcut", "Url shortcut (*.url)")
+    link := links[1]
+    switch Type(link)
+    {
+      case "Func", "BoundFunc":
+        link := link.Call()
+    }
+    if Type(link) == "String"
+      link := Url_GetTitle(link)
+    path := FileSelect("S" 0x10, Path_Combine(A_Desktop, Path_Escape(link.text) ".url"), "Create Shortcut", "Url shortcut (*.url)")
     if path == ""
       return
-    Save(path, links[1].href, true)
+    Save(path, link.href, true)
   }
   else
   {
@@ -51,7 +59,16 @@ Dialog_SaveUrl(links)
     if MsgBox(Format('Create {} shortcuts in "{}" ?', links.Length, target), , 0x24) !== "Yes"
       return
     for link in links
-      Save(Path_Combine(target, Path_Escape(link.title) ".url"), link.href, false)
+    {
+      switch Type(link)
+      {
+        case "Func", "BoundFunc":
+          link := link.Call()
+      }
+      if Type(link) == "String"
+        link := Url_GetTitle(link)
+      Save(Path_Combine(target, Path_Escape(link.text) ".url"), link.href, false)
+    }
   }
   /**
    * @param {String} path
@@ -90,20 +107,28 @@ Dialog_SaveUrl(links)
   }
 }
 /**
- * @param {Array<{ href: String, text: String }>} links
+ * @param {Func | BoundFunc | string | {href: String, text: String}} links
  */
-Dialog_Download(links)
+Dialog_Download(links*)
 {
   if links.Length == 0
     return
   if links.Length == 1
   {
-    path := FileSelect("S" 0x10, Path_Combine(Reg_FolderDescriptions("Downloads"), Path_Escape(links[1].text)), "Save as", "All files (*.*)")
+    link := links[1]
+    switch Type(link)
+    {
+      case "Func", "BoundFunc":
+        link := link.Call()
+    }
+    if Type(link) == "String"
+      link := { href: link, text: Url_GetFileName(link) }
+    path := FileSelect("S" 0x10, Path_Combine(Reg_FolderDescriptions("Downloads"), Path_Escape(link.text)), "Save as", "All files (*.*)")
     if path == ""
       return
     name := Path_GetName(path)
     target := Path_GetParent(path)
-    Url_Download(links[1].href, target, name, true)
+    Url_Download(link.href, target, name, true)
   }
   else
   {
@@ -113,7 +138,16 @@ Dialog_Download(links)
     if MsgBox(Format('Download {} files to "{}" ?', links.Length, target), , 0x24) !== "Yes"
       return
     for link in links
-      Url_Download(link.href, target, Path_Escape(link.title), false)
+    {
+      switch Type(link)
+      {
+        case "Func", "BoundFunc":
+          link := link.Call()
+      }
+      if Type(link) == "String"
+        link := { href: link, text: Url_GetFileName(link) }
+      Url_Download(link.href, target, Path_Escape(link.text), false)
+    }
   }
 }
 /**

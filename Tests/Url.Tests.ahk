@@ -113,6 +113,37 @@ class Url_Tests extends Test
     Assert_AreEqual(result.href, Path_ToURL(A_ScriptFullPath))
     Assert_AreEqual(result.text, Path_GetName(A_ScriptFullPath))
   }
+  Url_GetFileName_FileScheme()
+  {
+    Assert_AreEqual(Path_GetName(A_ScriptFullPath), Url_GetFileName(Path_ToURL(A_ScriptFullPath)))
+  }
+  Url_GetFileName_HttpScheme()
+  {
+    Assert_AreEqual("index.html", Url_GetFileName("https://www.example.com/"))
+    Assert_AreEqual("1.json", Url_GetFileName("https://jsonplaceholder.typicode.com/posts/1"))
+  }
+  Url_GetFileNameFromContentDisposition_Extended()
+  {
+    Assert_AreEqual("file name.pdf", Url_GetFileNameFromContentDisposition("attachment; filename*=UTF-8''file%20name.pdf"))
+    Assert_AreEqual("日本語.pdf", Url_GetFileNameFromContentDisposition("attachment; filename*=UTF-8''%E6%97%A5%E6%9C%AC%E8%AA%9E.pdf"))
+  }
+  Url_GetFileNameFromContentDisposition_Quoted()
+  {
+    Assert_AreEqual("file name.pdf", Url_GetFileNameFromContentDisposition('attachment; filename="file name.pdf"'))
+  }
+  Url_GetFileNameFromContentDisposition_Unquoted()
+  {
+    Assert_AreEqual("file.pdf", Url_GetFileNameFromContentDisposition("attachment; filename=file.pdf"))
+  }
+  Url_GetFileNameFromContentDisposition_Preference()
+  {
+    Assert_AreEqual("extended.pdf", Url_GetFileNameFromContentDisposition("attachment; filename=`"fallback.pdf`"; filename*=UTF-8''extended.pdf"))
+  }
+  Url_GetFileNameFromContentDisposition_None()
+  {
+    Assert_AreEqual("", Url_GetFileNameFromContentDisposition("attachment"))
+    Assert_AreEqual("", Url_GetFileNameFromContentDisposition(""))
+  }
   Url_GetCharsetFromContentType_None()
   {
     Assert_AreEqual("", Url_GetCharsetFromContentType("text/html"))

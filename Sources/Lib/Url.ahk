@@ -173,6 +173,31 @@ Url_Decode(url)
  */
 Url_Load(path) => IniRead(path, "InternetShortcut", "URL", "")
 /**
+ * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
+ * @param {String} url
+ * @returns {ComObject}
+ */
+Url_Head(url)
+{
+  whr := ComObject("WinHttp.WinHttpRequest.5.1")
+  whr.Open("HEAD", url, false)
+  whr.Send()
+  return whr
+}
+/**
+ * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
+ * @param {ComObject} whr
+ * @param {String} header
+ * @returns {String}
+ */
+Url_GetResponseHeader(whr, header)
+{
+  try
+    return whr.GetResponseHeader(header)
+  catch
+    return ""
+}
+/**
  * @see {@link https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/stream-object-ado-reference}
  * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
  * @param {String} url
@@ -186,12 +211,10 @@ Url_Download(url, target, name, overwrite := false)
   if !Array_Contains(["http", "https"], Url_GetProtocol(url))
     throw Error("Unsupported URL protocol: " Url_GetProtocol(url))
 
-  whr := ComObject("WinHttp.WinHttpRequest.5.1")
   Notify_ToolTip("Fetching:" url)
   try
   {
-    whr.Open("HEAD", url, false)
-    whr.Send()
+    whr := Url_Head(url)
     if whr.Status < 200 || whr.Status >= 300
       throw Error("Failed to fetch URL: " url " with status: " whr.Status)
   }
@@ -204,7 +227,7 @@ Url_Download(url, target, name, overwrite := false)
   ext := Path_GetExtensionName(name)
   if ext == ""
   {
-    mimeType := StrSplit(whr.GetResponseHeader("Content-Type"), ";")[1]
+    mimeType := StrSplit(Url_GetResponseHeader(whr, "Content-Type"), ";")[1]
     ext := ContentType_ToExtension(mimeType)
     if ext == ""
       throw Error("Failed to determine file extension for URL: " url " with MIME type: " mimeType)
@@ -242,6 +265,72 @@ Url_Download(url, target, name, overwrite := false)
     Notify_ToolTip()
 }
 /**
+ * Resolves the file name of a URL from its response headers and path.
+ * The `Content-Disposition` header takes precedence over the last segment of the path, and `index` is used when both are missing.
+ * @param {String} url
+ * @returns {String}
+ */
+Url_GetFileName(url)
+{
+  whr := ""
+  if Url_GetProtocol(url) ~= ("^(?i:https?)$")
+  {
+    Notify_ToolTip("Fetching:" url)
+    try
+      whr := Url_Head(url)
+    catch
+      whr := ""
+    finally
+      Notify_ToolTip()
+  }
+  hasResponse := whr !== "" && whr.Status >= 200 && whr.Status < 300
+  name := ""
+  if hasResponse
+    name := Url_GetFileNameFromContentDisposition(Url_GetResponseHeader(whr, "Content-Disposition"))
+  if name == ""
+  {
+    try
+      name := Url_Decode(Url_GetPathname(url))
+    catch
+      name := ""
+  }
+  ; SplitPath does not treat "/" as a separator, so strip the last segment here.
+  name := RegExReplace(name, "^.*[\\/]", "")
+  if name == "." || name == ".."
+    name := ""
+  if name == ""
+    name := "index"
+  if hasResponse && Path_GetExtensionName(name) == ""
+  {
+    mimeType := StrSplit(Url_GetResponseHeader(whr, "Content-Type"), ";")[1]
+    name .= ContentType_ToExtension(mimeType)
+  }
+  return name
+}
+/**
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition}
+ * @param {String} value
+ * @returns {String}
+ */
+Url_GetFileNameFromContentDisposition(value)
+{
+  if RegExMatch(value, "i)(?:^|;)\s*filename\*\s*=\s*([^;]+)", &match)
+  {
+    name := Trim(match[1], " `t`"")
+    if RegExMatch(name, "^[^']*'[^']*'(.*)$", &extended)
+      name := extended[1]
+    try
+      return Url_Decode(name)
+    catch
+      return name
+  }
+  if RegExMatch(value, "i)(?:^|;)\s*filename\s*=\s*`"([^`"]*)`"", &match)
+    return match[1]
+  if RegExMatch(value, "i)(?:^|;)\s*filename\s*=\s*([^;]+)", &match)
+    return Trim(match[1])
+  return ""
+}
+/**
  * @see {@link https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/stream-object-ado-reference}
  * @param {ComObject} whr
  * @returns {String}
@@ -260,8 +349,7 @@ Url_GetResponseText(whr)
     return text
 }
 /**
- * Resolves the charset of a response body.
- * The `Content-Type` header takes precedence, then the `<meta>` declarations, and finally the default `utf-8`.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type}
  * @param {String} contentType
  * @param {String} text
  * @returns {String}

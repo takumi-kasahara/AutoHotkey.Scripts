@@ -46,6 +46,8 @@ Dialog_SaveUrl(links*)
     }
     if Type(link) == "String"
       link := Url_GetTitle(link)
+    if String_IsNullOrWhitespace(link.text)
+      link := { href: link.href, text: Url_GetFileName(link.href) }
     path := FileSelect("S" 0x10, Path_Combine(A_Desktop, Path_Escape(link.text) ".url"), "Create Shortcut", "Url shortcut (*.url)")
     if path == ""
       return
@@ -67,6 +69,8 @@ Dialog_SaveUrl(links*)
       }
       if Type(link) == "String"
         link := Url_GetTitle(link)
+      if String_IsNullOrWhitespace(link.text)
+        link := { href: link.href, text: Url_GetFileName(link.href) }
       Save(Path_Combine(target, Path_Escape(link.text) ".url"), link.href, false)
     }
   }

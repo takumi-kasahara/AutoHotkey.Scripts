@@ -168,10 +168,122 @@ Url_Decode(url)
   return window._decodeURI(url)
 }
 /**
+ * Decodes a single URI component, so that reserved characters such as `%23` (`#`) are decoded as well.
+ * @param {String} component
+ * @returns {String}
+ */
+Url_DecodeComponent(component)
+{
+  static document := ComObject("HTMLFile")
+  static window := document.parentWindow
+  static initialized := false
+  if !initialized
+  {
+    /** @see {@link https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/platform-apis/aa741364(v=vs.85) } */
+    window.execScript("function _decodeURIComponent(value) { return decodeURIComponent(value); }")
+    initialized := true
+  }
+  return window._decodeURIComponent(component)
+}
+/**
+ * Decodes the last path segment of an encoded file name.
+ * The value is decoded as UTF-8 unless `charset` is given.
+ * @param {String} encoded
+ * @param {String} [charset]
+ * @returns {String}
+ */
+Url_DecodeFileName(encoded, charset := "")
+{
+  encoded := RegExReplace(encoded, "^.*[\\/]", "")
+  name := charset == "" ? Url_DecodeComponent(encoded) : Url_DecodePercentEncoded(encoded, charset)
+  return RegExReplace(name, "^.*[\\/]", "")
+}
+/**
+ * Decodes an extended `filename*` value such as `UTF-8''file%20name.pdf` using its declared charset.
+ * Falls back to UTF-8 when the declared charset is not supported.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition}
+ * @param {String} value
+ * @returns {String}
+ */
+Url_DecodeExtendedFileName(value)
+{
+  if !RegExMatch(value, "^([^']*)'([^']*)'(.*)$", &match)
+    return Url_DecodeFileName(value)
+  charset := Url_NormalizeCharset(match[1])
+  if charset == "" || charset == "utf-8"
+    return Url_DecodeFileName(match[3])
+  try
+    return Url_DecodeFileName(match[3], charset)
+  catch
+    return Url_DecodeFileName(match[3])
+}
+/**
+ * Decodes a percent-encoded value into text using the given charset.
+ * Throws when the value contains a malformed escape sequence or the charset is not supported.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition}
+ * @param {String} encoded
+ * @param {String} charset
+ * @returns {String}
+ */
+Url_DecodePercentEncoded(encoded, charset)
+{
+  percentBytes := []
+  position := 1
+  while position <= StrLen(encoded)
+  {
+    currentChar := SubStr(encoded, position, 1)
+    if currentChar == "%"
+    {
+      hexDigits := SubStr(encoded, position + 1, 2)
+      if !(hexDigits ~= "^(?i:[0-9a-f]{2})$")
+        throw ValueError("Invalid percent-encoded sequence: " SubStr(encoded, position, 3))
+      percentBytes.Push(Integer("0x" hexDigits))
+      position += 3
+      continue
+    }
+    charCode := Ord(currentChar)
+    if charCode > 0xFF
+      throw ValueError("Unexpected character in a percent-encoded value: " currentChar)
+    percentBytes.Push(charCode)
+    position += 1
+  }
+  if percentBytes.Length == 0
+    return ""
+  byteArray := ComObjArray(0x11, percentBytes.Length)  ; VT_UI1
+  for byteIndex, byte in percentBytes
+    byteArray[byteIndex - 1] := byte
+  return Url_DecodeResponseBodyWith(byteArray, charset)
+}
+/**
  * @param {String} path
  * @returns {String}
  */
 Url_Load(path) => IniRead(path, "InternetShortcut", "URL", "")
+/**
+ * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
+ * @param {String} url
+ * @returns {ComObject}
+ */
+Url_Head(url)
+{
+  whr := ComObject("WinHttp.WinHttpRequest.5.1")
+  whr.Open("HEAD", url, false)
+  whr.Send()
+  return whr
+}
+/**
+ * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
+ * @param {ComObject} whr
+ * @param {String} header
+ * @returns {String}
+ */
+Url_GetResponseHeader(whr, header)
+{
+  try
+    return whr.GetResponseHeader(header)
+  catch
+    return ""
+}
 /**
  * @see {@link https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/stream-object-ado-reference}
  * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequest}
@@ -183,15 +295,13 @@ Url_Load(path) => IniRead(path, "InternetShortcut", "URL", "")
  * */
 Url_Download(url, target, name, overwrite := false)
 {
-  if !Array_Contains(["http", "https"], Url_GetProtocol(url))
+  if !(Url_GetProtocol(url) ~= "^(?i:https?)$")
     throw Error("Unsupported URL protocol: " Url_GetProtocol(url))
 
-  whr := ComObject("WinHttp.WinHttpRequest.5.1")
   Notify_ToolTip("Fetching:" url)
   try
   {
-    whr.Open("HEAD", url, false)
-    whr.Send()
+    whr := Url_Head(url)
     if whr.Status < 200 || whr.Status >= 300
       throw Error("Failed to fetch URL: " url " with status: " whr.Status)
   }
@@ -204,7 +314,7 @@ Url_Download(url, target, name, overwrite := false)
   ext := Path_GetExtensionName(name)
   if ext == ""
   {
-    mimeType := StrSplit(whr.GetResponseHeader("Content-Type"), ";")[1]
+    mimeType := Url_GetMimeType(Url_GetResponseHeader(whr, "Content-Type"))
     ext := ContentType_ToExtension(mimeType)
     if ext == ""
       throw Error("Failed to determine file extension for URL: " url " with MIME type: " mimeType)
@@ -242,6 +352,73 @@ Url_Download(url, target, name, overwrite := false)
     Notify_ToolTip()
 }
 /**
+ * Resolves the file name of a URL from its response headers and path.
+ * The `Content-Disposition` header takes precedence over the last segment of the path, and `index` is used when both are missing.
+ * @param {String} url
+ * @returns {String}
+ */
+Url_GetFileName(url)
+{
+  whr := ""
+  if Url_GetProtocol(url) ~= ("^(?i:https?)$")
+  {
+    Notify_ToolTip("Fetching:" url)
+    try
+      whr := Url_Head(url)
+    catch
+      whr := ""
+    finally
+      Notify_ToolTip()
+  }
+  hasResponse := whr !== "" && whr.Status >= 200 && whr.Status < 300
+  name := ""
+  if hasResponse
+    name := Url_GetFileNameFromContentDisposition(Url_GetResponseHeader(whr, "Content-Disposition"))
+  if name == ""
+  {
+    try
+      name := Url_DecodeFileName(Url_GetPathname(url))
+    catch
+      name := ""
+  }
+  ; SplitPath does not treat "/" as a separator, so strip the last segment here.
+  name := RegExReplace(name, "^.*[\\/]", "")
+  if name == "." || name == ".."
+    name := ""
+  if name == ""
+    name := "index"
+  if hasResponse && Path_GetExtensionName(name) == ""
+  {
+    mimeType := Url_GetMimeType(Url_GetResponseHeader(whr, "Content-Type"))
+    if mimeType != ""
+      name .= ContentType_ToExtension(mimeType)
+  }
+  return name
+}
+/**
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition}
+ * @param {String} value
+ * @returns {String}
+ */
+Url_GetFileNameFromContentDisposition(value)
+{
+  if RegExMatch(value, "i)(?:^|;)\s*filename\*\s*=\s*([^;]+)", &match)
+  {
+    name := ""
+    try
+      name := Url_DecodeExtendedFileName(Trim(match[1], " `t`""))
+    catch
+      name := ""
+    if name !== ""
+      return name
+  }
+  if RegExMatch(value, "i)(?:^|;)\s*filename\s*=\s*`"([^`"]*)`"", &match)
+    return match[1]
+  if RegExMatch(value, "i)(?:^|;)\s*filename\s*=\s*([^;]+)", &match)
+    return Trim(match[1])
+  return ""
+}
+/**
  * @see {@link https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/stream-object-ado-reference}
  * @param {ComObject} whr
  * @returns {String}
@@ -261,7 +438,7 @@ Url_GetResponseText(whr)
 }
 /**
  * Resolves the charset of a response body.
- * The `Content-Type` header takes precedence, then the `<meta>` declarations, and finally the default `utf-8`.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type}
  * @param {String} contentType
  * @param {String} text
  * @returns {String}
@@ -275,6 +452,18 @@ Url_GetResponseCharset(contentType, text)
   if charset !== ""
     return charset
   return "utf-8"
+}
+/**
+ * Extracts the media type from a `Content-Type` header value, dropping any parameters such as `charset`.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type}
+ * @param {String} contentType
+ * @returns {String}
+ */
+Url_GetMimeType(contentType)
+{
+  if contentType == ""
+    return ""
+  return Trim(StrSplit(contentType, ";")[1])
 }
 /**
  * @param {String} contentType

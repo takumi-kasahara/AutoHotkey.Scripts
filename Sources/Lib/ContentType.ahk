@@ -2,6 +2,7 @@
 
 /**
  * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types}
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type}
  * @param {String} type
  * @returns {String}
  */

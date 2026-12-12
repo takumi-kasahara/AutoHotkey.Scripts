@@ -311,15 +311,15 @@ Url_Download(url, target, name, overwrite := false)
   name := Path_GetName(name)
   if name == ""
     throw Error("Invalid file name.")
-  ext := Path_GetExtensionName(name)
-  if ext == ""
+  extension := Path_GetExtensionName(name)
+  if extension == ""
   {
     mimeType := Url_GetMimeType(Url_GetResponseHeader(whr, "Content-Type"))
-    ext := ContentType_ToExtension(mimeType)
-    if ext == ""
+    extension := ContentType_ToExtension(mimeType)
+    if extension == ""
       throw Error("Failed to determine file extension for URL: " url " with MIME type: " mimeType)
 
-    name .= ext
+    name .= extension
   }
   path := Path_Combine(target, name)
   if FileExist(path)

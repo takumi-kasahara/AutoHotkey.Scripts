@@ -77,7 +77,7 @@ ContextMenu_OpenPath(path, depth := 0)
   if Path_IsDirectory(path)
     ctx.Add("Open", Open_Directory.Bind(path), path)
   else
-    ctx.Add("Open " Path_FriendlyDocName(path), Open_File.Bind(path), path)
+    ctx.Add("Open " Path_FriendlyDocName(Path_GetExtensionName(path)), Open_File.Bind(path), path)
 
   ctx.Add("Open location", Open_Location.Bind(path), Path_Resolve("explorer.exe"))
   target := Path_GetLinkTarget(path)

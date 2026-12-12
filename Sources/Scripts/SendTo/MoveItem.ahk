@@ -16,8 +16,8 @@ Dialog_MoveItem()
     return
   if A_Args.Length == 1 && !Path_IsDirectory(A_Args[1])
   {
-    ext := Path_GetExtensionName(A_Args[1])
-    filter := ext ? Path_FriendlyDocName(A_Args[1]) " (*." ext ")" : unset
+    extension := Path_GetExtensionName(A_Args[1])
+    filter := extension ? Path_FriendlyDocName(extension) " (*." extension ")" : unset
     destination := FileSelect("S" 0x10, A_Args[1], "Copy to", filter)
   }
   else

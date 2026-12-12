@@ -145,7 +145,7 @@ Dialog_Download(links*)
 /**
  * @param {Array<String>} paths
  */
-Dialog_OpenPath(paths)
+Dialog_Open(paths)
 {
   if paths.Length == 0
     return

@@ -46,7 +46,7 @@ ContextMenu_Open(input)
         }
         ctx.AddSubMenu(Format("Open", paths.Length), ctxPath)
       }
-      ctx.Add(Format("Open ({})", paths.Length), Dialog_OpenPath.Bind(paths))
+      ctx.Add(Format("Open ({})", paths.Length), Dialog_Open.Bind(paths))
       targets := Array_Unique(Stream(paths).ToArray(path => Path_IsDirectory(path) ? path : Path_GetParent(path)), , , Path_Compare)
       ContextMenu_AddActions(ctx, targets)
       ctx.AddSubMenu(Format("Send to ({})", paths.Length), ContextMenu_SendTo(paths*))

@@ -71,11 +71,11 @@ ContextMenu_Edit(input)
       ctxUrl.Add("Copy as Markdown List", () => Gui_TextView(Stream(urls).ToArray(url => "- " ConvertTo_MarkdownLink(Url_Decode(url))), "md"))
       ctxUrl.Add("Copy as Markdown List (Ordered)", () => Gui_TextView(Stream(urls).ToArray((index, url) => index ". " ConvertTo_MarkdownLink(Url_Decode(url))), "md"))
       ctxUrl.Add("Copy as Excel", () => Gui_TextView(Stream(urls).ToArray(url => ConvertTo_ExcelHyperlink(Url_Decode(url)))))
-      httpUrls := Stream(urls).Filter(url => Url_GetProtocol(url) ~= "^(?i:https?)$").ToArray()
-      if httpUrls.Length > 0
+      links := Stream(urls).Filter(url => Url_GetProtocol(url) ~= "^(?i:https?)$").ToArray()
+      if links.Length > 0
       {
-        ctxUrl.Add("Download", Dialog_Download.Bind(httpUrls*))
-        ctxUrl.Add("Save", Dialog_SaveUrl.Bind(httpUrls*))
+        ctxUrl.Add("Download", Dialog_Download.Bind(links*))
+        ctxUrl.Add("Save", Dialog_SaveUrl.Bind(links*))
       }
     }
     ctx.AddSubMenu(Format("URL ({})", urls.Length), ctxUrl)

@@ -21,7 +21,7 @@
 ::`:`:pp::PowerPoint
 ::`:`:proc::procedure
 ::`:`:prop::property
-::`:`:pwsh::PowerShell
+::`:`:ps::PowerShell
 ::`:`:reg::registry
 ::`:`:rev::revision
 ::`:`:sh::ShellScript

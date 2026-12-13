@@ -12,15 +12,23 @@ Dialog_MoveItem()
 
 Dialog_MoveItem()
 {
-  paths := Stream(A_Args).Filter(FileExist).ToArray()
-  if paths.Length == 0
+  if A_Args.Length == 0
     return
-
-  destination := FileSelect("D", A_Desktop, "Move to")
+  if A_Args.Length == 1 && !Path_IsDirectory(A_Args[1])
+  {
+    ext := Path_GetExtensionName(A_Args[1])
+    filter := ext ? Path_FriendlyDocName(A_Args[1]) " (*." ext ")" : unset
+    destination := FileSelect("S" 0x10, A_Args[1], "Copy to", filter)
+  }
+  else
+    destination := DirSelect(, , "Copy to")
   if destination == ""
     return
-  if !FileExist(destination)
-    return
-  for path In paths
-    FileMove(path, destination)
+  if A_Args.Length > 1 && !FileExist(destination)
+    throw TargetError(Format('"{}" not found.', destination))
+  for path In A_Args
+    if Path_IsDirectory(path)
+      DirMove(path, Path_Combine(destination, Path_GetName(path)))
+    else
+      FileMove(path, destination, A_Args.Length == 1)
 }

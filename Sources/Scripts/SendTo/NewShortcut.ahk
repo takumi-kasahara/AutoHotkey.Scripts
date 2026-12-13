@@ -12,15 +12,20 @@ Dialog_NewShortcut()
 
 Dialog_NewShortcut()
 {
-  paths := Stream(A_Args).Filter(FileExist).ToArray()
-  if paths.Length == 0
+  if A_Args.Length == 0
     return
-
-  for path In paths
+  destination := A_Args.Length == 1
+    ? FileSelect("S" (0x10 ^ 0x20), A_Args[1] ".lnk", "Create Shortcut", "Shortcut (*.lnk)")
+      : DirSelect(, , "Create Shortcut")
+  if destination == ""
+    return
+  for path In A_Args
   {
-    lnk := FileSelect("S" (0x10 ^ 0x20), Path_Combine(Path_GetParent(path), Path_GetBaseName(path) ".lnk"), "Create Shortcut", "Shortcut (*.lnk)")
-    if lnk == ""
+    if !FileExist(path)
       continue
+    if A_Args.Length > 1 && !FileExist(destination)
+      throw TargetError(Format('"{}" not found.', destination))
+    lnk := A_Args.Length == 1 ? destination : Path_Combine(destination, Path_GetName(path) ".lnk")
     if !(Path_GetExtensionName(lnk) ~= "^(?i:lnk)$")
       lnk .= ".lnk"
     FileCreateShortcut(path, lnk)

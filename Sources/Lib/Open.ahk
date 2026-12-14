@@ -3,13 +3,16 @@
 /**
  * @param {String} fmt
  * @param {String*} args
- * @returns {Integer} PID
  */
-Open(fmt, args*) => (Run(Format(fmt, args*), A_Desktop, , &pid), pid)
+Open(fmt, args*)
+{
+  target := Format(fmt, args*)
+  if RunWait(target, A_Desktop)
+    Log_Trace("Failed", target)
+}
 /**
  * @param {String} default
  * @param {Object} [dictionary={}]
- * @returns {Integer} PID
  */
 Open_Choice(default, dictionary := {})
 {
@@ -26,7 +29,7 @@ Open_Choice(default, dictionary := {})
 }
 /**
  * @param {String} path
- * @returns {Integer} PID
+ * @returns {Integer} result
  */
 Open_Property(path) => (
   Open('*Properties "{}"', path),
@@ -34,18 +37,18 @@ Open_Property(path) => (
 )
 /**
  * @param {String} path
- * @returns {Integer} PID
  */
 Open_File(path)
 {
-  static EDITOR := Config_Get("Path", Log_State("StdOut"), "{}")
-  switch Path_GetPerceivedType(path), false
+  static EDITOR := Config_Get("Path", "EDITOR", "{}")
+  extension := Path_GetExtensionName(path)
+  switch Path_GetPerceivedType(extension), false
   {
     case "compressed":
       return Open('7zFM.exe "{}"', path)
   }
   /** @see {@link https://support.microsoft.com/en-us/office/command-line-switches-for-microsoft-office-products-079164cd-4ef5-4178-b235-441737deb3a6} */
-  switch Path_FriendlyAppName(path), false
+  switch Path_FriendlyAppName(extension), false
   {
     case "Excel":
       return Open('EXCEL.EXE /h /r "{}"', path)
@@ -56,7 +59,7 @@ Open_File(path)
     case "Access":
       return Open('MSACCESS.EXE /ro /nostartup "{}"', path)
   }
-  switch Path_GetExtensionName(path), false
+  switch extension, false
   {
     case "code-workspace", "sln", "ssmssln":
       return Open(path)
@@ -87,7 +90,6 @@ Open_File(path)
 }
 /**
  * @param {String} path
- * @returns {Integer} PID
  */
 Open_Directory(path)
 {
@@ -103,7 +105,6 @@ Open_Directory(path)
 }
 /**
  * @param {String} path
- * @returns {Integer} PID
  */
 Open_Location(path)
 {
@@ -119,13 +120,12 @@ Open_Location(path)
 }
 /**
  * @param {String*} paths
- * @returns {Integer} PID
  */
 Open_Find(paths*)
 {
   static exe := Reg_Find()
   if exe == ""
-    return 0
+    return
   if paths.Length == 0
     return Open(exe)
   else

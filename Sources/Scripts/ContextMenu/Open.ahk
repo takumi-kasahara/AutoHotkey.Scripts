@@ -46,7 +46,7 @@ ContextMenu_Open(input)
         }
         ctx.AddSubMenu(Format("Open", paths.Length), ctxPath)
       }
-      ctx.Add(Format("Open ({})", paths.Length), Dialog_OpenPath.Bind(paths))
+      ctx.Add(Format("Open ({})", paths.Length), Dialog_Open.Bind(paths))
       targets := Array_Unique(Stream(paths).ToArray(path => Path_IsDirectory(path) ? path : Path_GetParent(path)), , , Path_Compare)
       ContextMenu_AddActions(ctx, targets)
       ctx.AddSubMenu(Format("Send to ({})", paths.Length), ContextMenu_SendTo(paths*))
@@ -77,7 +77,7 @@ ContextMenu_OpenPath(path, depth := 0)
   if Path_IsDirectory(path)
     ctx.Add("Open", Open_Directory.Bind(path), path)
   else
-    ctx.Add("Open " Path_FriendlyDocName(path), Open_File.Bind(path), path)
+    ctx.Add("Open " Path_FriendlyDocName(Path_GetExtensionName(path)), Open_File.Bind(path), path)
 
   ctx.Add("Open location", Open_Location.Bind(path), Path_Resolve("explorer.exe"))
   target := Path_GetLinkTarget(path)

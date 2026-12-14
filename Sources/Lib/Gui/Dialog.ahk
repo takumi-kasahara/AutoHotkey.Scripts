@@ -6,19 +6,7 @@
  */
 Dialog_Save(text, extension := "txt")
 {
-  switch extension, false
-  {
-    case "txt":
-      filter := "Text documents (*.txt)"
-    case "html":
-      filter := "HTML documents (*.html;*.htm)"
-    case "md":
-      filter := "Markdown documents (*.md)"
-    case "json":
-      filter := "JSON files (*.json)"
-    case "csv":
-      filter := "CSV files (*.csv)"
-  }
+  filter := extension ? Path_FriendlyDocName(extension) " (*." extension ")" : unset
   path := FileSelect("S" 0x10, Path_Combine(A_Desktop, A_Now "." extension), "Save as", filter)
   if path == ""
     return false
@@ -157,7 +145,7 @@ Dialog_Download(links*)
 /**
  * @param {Array<String>} paths
  */
-Dialog_OpenPath(paths)
+Dialog_Open(paths)
 {
   if paths.Length == 0
     return

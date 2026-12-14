@@ -20,8 +20,8 @@ Path_Resolve(pattern)
   exts := Path_GetExtensionName(pattern) !== "" ? [""] : StrSplit(EnvGet("PATHEXT"), ";")
   for dir in dirs
     if DirExist(dir)
-      for ext in exts
-        loop files, Path_Combine(dir, pattern ext)
+      for extension in exts
+        loop files, Path_Combine(dir, pattern extension)
         {
           cache.Set(pattern, A_LoopFileFullPath)
           return A_LoopFileFullPath
@@ -98,50 +98,54 @@ Path_IsLink(path)
     return false
 }
 /**
- * @param {String} path
+ * @param {String} extension
  * @returns {String}
  */
-Path_GetAssociation(path)
+Path_GetAssociation(extension)
 {
   static cache := Map()
-  ext := StrLower(Path_GetExtensionName(path))
-  if cache.Has(ext)
-    return cache.Get(ext)
-  value := RegRead("HKCR\." ext, "", "")
-  cache.Set(ext, value)
-  Log_Trace("Association", ext, value)
+  extension := StrLower(extension)
+  if cache.Has(extension)
+    return cache.Get(extension)
+  value := RegRead("HKCR\." extension, "", "")
+  cache.Set(extension, value)
+  Log_Trace("Association", extension, value)
   return value
 }
 /**
- * @param {String} path
+ * @param {String} extension
  * @returns {String}
  */
-Path_GetContentType(path)
+Path_GetContentType(extension)
 {
   static cache := Map()
-  ext := StrLower(Path_GetExtensionName(path))
-  if cache.Has(ext)
-    return cache.Get(ext)
-  value := RegRead("HKCR\." ext, "Content Type", "")
-  cache.Set(ext, value)
-  Log_Trace("ContentType", ext, value)
+  extension := StrLower(extension)
+  if cache.Has(extension)
+    return cache.Get(extension)
+  value := RegRead("HKCR\." extension, "Content Type", "")
+  cache.Set(extension, value)
+  Log_Trace("ContentType", extension, value)
   return value
 }
 /**
- * @param {String} path
+ * @param {String} extension
  * @returns {String}
  */
-Path_GetPerceivedType(path)
+Path_GetPerceivedType(extension)
 {
   static cache := Map()
-  ext := StrLower(Path_GetExtensionName(path))
-  if cache.Has(ext)
-    return cache.Get(ext)
-  value := RegRead("HKCR\." ext, "PerceivedType", "")
-  cache.Set(ext, value)
-  Log_Trace("PerceivedType", ext, value)
+  extension := StrLower(extension)
+  if cache.Has(extension)
+    return cache.Get(extension)
+  value := RegRead("HKCR\." extension, "PerceivedType", "")
+  cache.Set(extension, value)
+  Log_Trace("PerceivedType", extension, value)
   return value
 }
+/**
+ * @param {String} extension
+ * @returns {Integer}
+ */
 /**
  * @param {String} path
  * @returns {Integer}
@@ -156,7 +160,7 @@ Path_IsText(path)
   ext := StrLower(Path_GetExtensionName(path))
   if cache.Has(ext)
     return cache.Get(ext)
-  switch Path_GetAssociation(path)
+  switch Path_GetAssociation(ext)
   {
     case "batfile", "regfile", "Excel.CSV":
       cache.Set(ext, true)
@@ -166,7 +170,7 @@ Path_IsText(path)
       return false
   }
   ; https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types
-  contentType := Path_GetContentType(path)
+  contentType := Path_GetContentType(ext)
   if contentType !== ""
     switch StrSplit(contentType, "/")[1]
     {
@@ -197,13 +201,13 @@ Path_IsText(path)
         cache.Set(ext, false)
         return false
     }
-  switch Path_GetPerceivedType(path)
+  switch Path_GetPerceivedType(ext)
   {
     case "text":
       cache.Set(ext, true)
       return true
   }
-  switch Path_FriendlyAppName(path)
+  switch Path_FriendlyAppName(ext)
   {
     case "Notepad", "Notepad++", "WinMerge":
       cache.Set(ext, true)
@@ -257,21 +261,21 @@ Path_GetParents(path)
  */
 Path_GetExtensionName(path)
 {
-  SplitPath(path, , , &ext)
-  return ext
+  SplitPath(path, , , &extension)
+  return extension
 }
 /**
- * @param {String} path
+ * @param {String} extension
  * @returns {String}
  */
-Path_FriendlyDocName(path)
+Path_FriendlyDocName(extension)
 {
-  ext := StrLower(Path_GetExtensionName(path))
-  if ext == ""
+  extension := StrLower(extension)
+  if extension == ""
     return
   static cache := Map()
-  if cache.Has(ext)
-    return cache.Get(ext)
+  if cache.Has(extension)
+    return cache.Get(extension)
   /** @see {@link https://learn.microsoft.com/en-us/windows/win32/shell/assocf_str} */
   static ASSOCF_NONE := 0x00000000
   /** @see {@link https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/ne-shlwapi-assocstr} */
@@ -281,7 +285,7 @@ Path_FriendlyDocName(path)
   if DllCall("shlwapi.dll\AssocQueryStringW"
     , "UInt", ASSOCF_NONE               ; ASSOCF    flags
     , "UInt", ASSOCSTR_FRIENDLYDOCNAME  ; ASSOCSTR  str
-    , "WStr", "." ext                   ; LPCWSTR   pszAssoc
+    , "WStr", "." extension                   ; LPCWSTR   pszAssoc
     , "Ptr", 0                          ; LPCWSTR   pszExtra
     , "Ptr", 0                          ; LPWSTR    pszOut
     , "UInt*", &bufSize                 ; DWORD     *pcchOut
@@ -292,31 +296,31 @@ Path_FriendlyDocName(path)
     if DllCall("shlwapi.dll\AssocQueryStringW"
       , "UInt", ASSOCF_NONE               ; ASSOCF    flags
       , "UInt", ASSOCSTR_FRIENDLYDOCNAME  ; ASSOCSTR  str
-      , "WStr", "." ext                   ; LPCWSTR   pszAssoc
+      , "WStr", "." extension                   ; LPCWSTR   pszAssoc
       , "Ptr", 0                          ; LPCWSTR   pszExtra
       , "WStr", buf                       ; LPWSTR    pszOut
       , "UInt*", &bufSize                 ; DWORD     *pcchOut
       , "HRESULT"                         ; HRESULT
     ) == S_OK
     {
-      cache.Set(ext, buf)
-      Log_Trace("FriendlyDocName", ext, buf)
+      cache.Set(extension, buf)
+      Log_Trace("FriendlyDocName", extension, buf)
       return buf
     }
   }
 }
 /**
- * @param {String} path
+ * @param {String} extension
  * @returns {String}
  */
-Path_FriendlyAppName(path)
+Path_FriendlyAppName(extension)
 {
-  ext := StrLower(Path_GetExtensionName(path))
-  if ext == ""
+  extension := StrLower(extension)
+  if extension == ""
     return
   static cache := Map()
-  if cache.Has(ext)
-    return cache.Get(ext)
+  if cache.Has(extension)
+    return cache.Get(extension)
   /** @see {@link https://learn.microsoft.com/en-us/windows/win32/shell/assocf_str} */
   static ASSOCF_NONE := 0x00000000
   /** @see {@link https://learn.microsoft.com/en-us/windows/win32/api/shlwapi/ne-shlwapi-assocstr} */
@@ -328,7 +332,7 @@ Path_FriendlyAppName(path)
     if DllCall("shlwapi.dll\AssocQueryStringW"
       , "UInt", ASSOCF_NONE               ; ASSOCF   flags
       , "UInt", ASSOCSTR_FRIENDLYAPPNAME  ; ASSOCSTR str
-      , "WStr", "." ext                   ; LPCWSTR  pszAssoc
+      , "WStr", "." extension                   ; LPCWSTR  pszAssoc
       , "Ptr", 0                          ; LPCWSTR  pszExtra
       , "Ptr", 0                          ; LPWSTR   pszOut
       , "UInt*", &bufSize                 ; DWORD    *pcchOut
@@ -339,15 +343,15 @@ Path_FriendlyAppName(path)
       if DllCall("shlwapi.dll\AssocQueryStringW"
         , "UInt", ASSOCF_NONE               ; ASSOCF   flags
         , "UInt", ASSOCSTR_FRIENDLYAPPNAME  ; ASSOCSTR str
-        , "WStr", "." ext                   ; LPCWSTR  pszAssoc
+        , "WStr", "." extension                   ; LPCWSTR  pszAssoc
         , "Ptr", 0                          ; LPCWSTR  pszExtra
         , "WStr", buf                       ; LPWSTR   pszOut
         , "UInt*", &bufSize                 ; DWORD    *pcchOut
         , "HRESULT"                         ; HRESULT
       ) == S_OK
       {
-        cache.Set(ext, buf)
-        Log_Trace("FriendlyAppName", ext, buf)
+        cache.Set(extension, buf)
+        Log_Trace("FriendlyAppName", extension, buf)
         return buf
       }
     }
@@ -736,8 +740,8 @@ Path_Compare(path1, path2, *)
     return 1
   if isDirectory1 && isDirectory2
     return StrCompare(Path_GetName(path1), Path_GetName(path2), "Logical")
-  name1 := Path_FriendlyDocName(path1)
-  name2 := Path_FriendlyDocName(path2)
+  name1 := Path_FriendlyDocName(Path_GetExtensionName(path1))
+  name2 := Path_FriendlyDocName(Path_GetExtensionName(path2))
   if name1 == name2
     return StrCompare(Path_GetBaseName(path1), Path_GetBaseName(path2), "Logical")
   return StrCompare(name1, name2, "Logical")

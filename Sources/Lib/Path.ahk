@@ -43,6 +43,8 @@ Path_GetProperty(paths, delimiter := ",")
     . delimiter "LastWriteTime"
     . delimiter "LastAccessTime"
     . delimiter "Attribute"
+    . delimiter "Size"
+    . delimiter "Version"
     . "`n"
   for path in paths
     text .= path
@@ -50,8 +52,21 @@ Path_GetProperty(paths, delimiter := ",")
       . delimiter FileGetTime(path, "M")
       . delimiter FileGetTime(path, "A")
       . delimiter FileGetAttrib(path)
+      . delimiter FileGetSize(path)
+      . delimiter TryFileGetVersion(path)
       . "`n"
   return text
+  /**
+   * @param {String} path
+   * @returns {String}
+   */
+  TryFileGetVersion(path)
+  {
+    try
+      return FileGetVersion(path)
+    catch
+      return ""
+  }
 }
 /**
  * @param {String} path

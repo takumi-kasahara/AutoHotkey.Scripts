@@ -38,7 +38,8 @@ ContextMenu_Edit(input)
     ctxPath.AddSubMenu("Network", ContextMenu_FormatPath(Array_Unique(Stream(paths).ToArray(Path_ToNetwork))))
     ctxPath.AddSubMenu("URL", ContextMenu_FormatPath(Array_Unique(Stream(paths).Map(Path_ToURL).ToArray(Url_Encode))))
     ctxPath.AddSubMenu("Replace \ -> /", ContextMenu_FormatPath(Array_Unique(Stream(paths).ToArray(path => StrReplace(path, "\", "/")))))
-    ctxPath.Add("Property", () => Gui_CsvView(Path_GetProperty(paths), 1))
+    ctxPath.Add("Property (CSV)", () => Gui_CsvView(Path_GetProperty(paths), 1))
+    ctxPath.Add("Property (TSV)", () => Gui_CsvView(Path_GetProperty(paths, "`t"), 1, "`t", "tsv"))
     ctx.AddSubMenu(Format("Path ({})", paths.Length), ctxPath)
     ctx.AddSeparator()
   }
@@ -93,6 +94,9 @@ ContextMenu_Edit(input)
       ctxLink.Add("Copy Link as HTML", () => Gui_TextView(Document_CreateAnchorElement(link), "html"))
       ctxLink.Add("Copy Link as Markdown", () => Gui_TextView(ConvertTo_MarkdownLink(link.href, link.text), "md"))
       ctxLink.Add("Copy Link as Excel", () => Gui_TextView(ConvertTo_ExcelHyperlink(link.href, link.text)))
+      tsv := ["Title`tUrl"]
+      tsv.Push(EscapeTsvCell(link.text) "`t" EscapeTsvCell(link.href))
+      ctxLink.Add("Copy Link as TSV", () => Gui_CsvView(tsv, 1, "`t", "tsv"))
     }
     else
     {
@@ -106,6 +110,9 @@ ContextMenu_Edit(input)
       ctxLink.Add("Copy Link as Markdown List", () => Gui_TextView(Stream(links).ToArray(link => "- " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
       ctxLink.Add("Copy Link as Markdown List (Ordered)", () => Gui_TextView(Stream(links).ToArray((index, link) => index ". " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
       ctxLink.Add("Copy Link as Excel", () => Gui_TextView(Stream(links).ToArray(link => ConvertTo_ExcelHyperlink(link.href, link.text))))
+      tsv := ["Title`tUrl"]
+      tsv.Push(Stream(links).ToArray(link => (EscapeTsvCell(link.text) "`t" EscapeTsvCell(link.href)))*)
+      ctxLink.Add("Copy Link as TSV", () => Gui_CsvView(tsv, 1, "`t", "tsv"))
     }
     ctxLink.AddSeparator()
     ctxLink.Add("Download", Dialog_Download.Bind(links*))
@@ -226,4 +233,18 @@ ContextMenu_Join(input, regex)
   ctxJoin.Add("semi", () => Gui_TextView(RegExReplace(input, regex, ";")))
   ctx.AddSubMenu("Join by", ctxJoin)
   return ctx
+}
+/**
+ * Normalizes a TSV cell so embedded tabs and line breaks are not interpreted
+ * as column or row separators by Gui_CsvView.
+ * @param {String} cell
+ * @returns {String}
+ */
+EscapeTsvCell(cell)
+{
+  cell := StrReplace(cell, "`r`n", " ")
+  cell := StrReplace(cell, "`r", " ")
+  cell := StrReplace(cell, "`n", " ")
+  cell := StrReplace(cell, "`t", " ")
+  return cell
 }

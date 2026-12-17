@@ -241,12 +241,23 @@ Gui_TextView(input, extension := "txt")
   }
 }
 /**
- * @param {String} input
+ * @param {String | Array } input
  * @param {Integer} [header=0]
+ * @param {String} [delimiter="CSV"]
+ * @param {String} [extention="csv"]
  */
-Gui_CsvView(input, header := 0)
+Gui_CsvView(input, header := 0, delimiter := "CSV", extention := "csv")
 {
-  value := Trim(input, "`r`n")
+  switch Type(input)
+  {
+    case "String":
+      value := Trim(input, "`r`n")
+    case "Array":
+      value := Enumerable_Join(input)
+    default:
+      throw TypeError(Format('"{}" not supported.', Type(input)))
+  }
+
   if value == ""
     return
 
@@ -262,12 +273,12 @@ Gui_CsvView(input, header := 0)
         continue
       if A_Index == header
       {
-        loop parse, A_LoopField, "CSV"
+        loop parse, A_LoopField, delimiter
           headers.Push(A_LoopField)
         continue
       }
       row := []
-      loop parse, A_LoopField, "CSV"
+      loop parse, A_LoopField, delimiter
         row.Push(A_LoopField)
 
       rows.Push(row)
@@ -366,7 +377,7 @@ Gui_CsvView(input, header := 0)
     btnCopy.Move(firstButtonX + offset * 0, newH - BUTTON_MARGIN - BUTTON_HEIGHT)
     btnSave.Move(firstButtonX + offset * 1, newH - BUTTON_MARGIN - BUTTON_HEIGHT)
   }
-  OnSave() => Dialog_Save(value, "csv")
+  OnSave() => Dialog_Save(value, extention)
 }
 /**
  * @param {String} [id="A"]

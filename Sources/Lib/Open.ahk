@@ -3,16 +3,25 @@
 /**
  * @param {String} fmt
  * @param {String*} args
+ * @returns {Integer} PID
  */
 Open(fmt, args*)
 {
+  static wait := Config_Get("Run", "Wait", 0)
   target := Format(fmt, args*)
-  if RunWait(target, A_Desktop)
-    Log_Trace("Failed", target)
+  if wait
+  {
+    if RunWait(target, A_Desktop, , &pid)
+      Log_Trace("Failed", target)
+  }
+  else
+    Run(target, A_Desktop, , &pid)
+  return pid == "" ? 0 : pid
 }
 /**
  * @param {String} default
  * @param {Object} [dictionary={}]
+ * @returns {Integer} PID
  */
 Open_Choice(default, dictionary := {})
 {
@@ -37,6 +46,7 @@ Open_Property(path) => (
 )
 /**
  * @param {String} path
+ * @returns {Integer} PID
  */
 Open_File(path)
 {
@@ -90,6 +100,7 @@ Open_File(path)
 }
 /**
  * @param {String} path
+ * @returns {Integer} PID
  */
 Open_Directory(path)
 {
@@ -105,6 +116,7 @@ Open_Directory(path)
 }
 /**
  * @param {String} path
+ * @returns {Integer} PID
  */
 Open_Location(path)
 {
@@ -120,12 +132,13 @@ Open_Location(path)
 }
 /**
  * @param {String*} paths
+ * @returns {Integer} PID
  */
 Open_Find(paths*)
 {
   static exe := Reg_Find()
   if exe == ""
-    return
+    return 0
   if paths.Length == 0
     return Open(exe)
   else

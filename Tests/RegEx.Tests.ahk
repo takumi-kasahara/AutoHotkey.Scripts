@@ -159,7 +159,7 @@ class RegEx_Tests extends Test
   }
   RegEx_Split_EOL()
   {
-    result := RegEx_Split("a`r`nb`nc", "(*UCP)\r?\n")
+    result := RegEx_Split("a`r`nb`nc", "(*UCP)\R")
     Assert_AreEqual(3, result.Length)
     Assert_AreEqual("a", result[1])
     Assert_AreEqual("b", result[2])

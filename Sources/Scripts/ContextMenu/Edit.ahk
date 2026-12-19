@@ -170,7 +170,7 @@ ContextMenu_Edit(input)
   ctxText.AddSubMenu("Convert from", ctxConvert)
 
   ctxSplit := ContextMenu()
-  ctxSplit.AddSubMenu("EOL", ContextMenu_Join(input, "\r?\n"))
+  ctxSplit.AddSubMenu("EOL", ContextMenu_Join(input, "\R"))
   ctxSplit.AddSubMenu("TAB", ContextMenu_Join(input, "(*UCP)\s+"))
   ctxSplit.AddSubMenu("comma", ContextMenu_Join(input, "(*UCP)\s*,\s*"))
   ctxSplit.AddSubMenu("period", ContextMenu_Join(input, "(*UCP)\s*\.\s*"))

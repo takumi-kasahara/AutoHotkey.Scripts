@@ -17,7 +17,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
         "-Path",
         "${workspaceFolder}\\Sources\\Build.ahk"
       ],
@@ -39,7 +39,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
         "-Path",
         "${file}"
       ],
@@ -56,7 +56,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
         "-Path",
         "${workspaceFolder}\\Sources\\Preproc.ahk"
       ],

@@ -3,4 +3,4 @@
   command = npm run lint && git update-index --again
 [hook "test"]
   event = pre-commit
-  command = ./.agents/skills/autohotkey/scripts/run.cmd -Path ./Tests/
+  command = ./.agents/skills/autohotkey/scripts/Run.cmd -Path ./Tests/

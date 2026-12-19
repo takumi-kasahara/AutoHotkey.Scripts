@@ -93,6 +93,8 @@ ContextMenu_Edit(input)
       ctxLink.Add("Copy Link as HTML", () => Gui_TextView(Document_CreateAnchorElement(link), "html"))
       ctxLink.Add("Copy Link as Markdown", () => Gui_TextView(ConvertTo_MarkdownLink(link.href, link.text), "md"))
       ctxLink.Add("Copy Link as Excel", () => Gui_TextView(ConvertTo_ExcelHyperlink(link.href, link.text)))
+      lines := [ConvertTo_Csv("Title", "Url"), ConvertTo_Csv(link.text, link.href)]
+      ctxLink.Add("Copy Link as CSV", () => Gui_CsvView(Enumerable_Join(lines), 1))
     }
     else
     {
@@ -106,6 +108,9 @@ ContextMenu_Edit(input)
       ctxLink.Add("Copy Link as Markdown List", () => Gui_TextView(Stream(links).ToArray(link => "- " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
       ctxLink.Add("Copy Link as Markdown List (Ordered)", () => Gui_TextView(Stream(links).ToArray((index, link) => index ". " ConvertTo_MarkdownLink(link.href, link.text)), "md"))
       ctxLink.Add("Copy Link as Excel", () => Gui_TextView(Stream(links).ToArray(link => ConvertTo_ExcelHyperlink(link.href, link.text))))
+      lines := [ConvertTo_Csv("Title", "Url")]
+      lines.Push(Array_Unique(Stream(links).ToArray(link => ConvertTo_Csv(link.text, link.href)))*)
+      ctxLink.Add("Copy Link as CSV", () => Gui_CsvView(Enumerable_Join(lines), 1))
     }
     ctxLink.AddSeparator()
     ctxLink.Add("Download", Dialog_Download.Bind(links*))

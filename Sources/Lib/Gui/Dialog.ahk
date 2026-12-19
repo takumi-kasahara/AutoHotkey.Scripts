@@ -14,7 +14,7 @@ Dialog_Save(text, extension := "txt")
     path .= "." extension
   if FileExist(path)
     FileDelete(path)
-  FileAppend(text, path)
+  FileAppend(text, path, "`n")
   return true
 }
 /**

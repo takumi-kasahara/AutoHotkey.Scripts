@@ -129,13 +129,13 @@ ConvertFrom_PowerShell(input)
     return StrReplace(matched[1], "''", "'")
 
   ; Remove line continuation backticks followed by newline
-  tmp := RegExReplace(tmp, "``\r?\n\s*", "")
+  tmp := RegExReplace(tmp, "(*UCP)``\r?\n\s*", "")
 
   ; Normalize whitespace around concatenation operators
-  tmp := RegExReplace(tmp, "\s*\+\s*", " + ")
+  tmp := RegExReplace(tmp, "(*UCP)\s*\+\s*", " + ")
 
   ; Remove quote wrappers and concatenation operators between literals
-  tmp := RegExReplace(tmp, '"\s*\+\s*"', "")
+  tmp := RegExReplace(tmp, '(*UCP)"\s*\+\s*"', "")
 
   parsed := ""
   fromIndex := 1
@@ -197,7 +197,7 @@ ConvertFrom_SQL(input)
   tmp := StrReplace(tmp, "''", "'")
 
   ; Normalize whitespace around concatenation operators first
-  tmp := RegExReplace(tmp, "\s*\|\|\s*", " || ")
+  tmp := RegExReplace(tmp, "(*UCP)\s*\|\|\s*", " || ")
 
   ; Replace CHR(n) concatenations with control characters
   tmp := StrReplace(tmp, "' || CHR(13) || CHR(10) || '", "`r`n")
@@ -210,7 +210,7 @@ ConvertFrom_SQL(input)
   tmp := StrReplace(tmp, "' || CHR(0) || '", Chr(0))
 
   ; Remove remaining quote wrappers and concatenation operators between literals
-  tmp := RegExReplace(tmp, "'\s*\|\|\s*'", "")
+  tmp := RegExReplace(tmp, "(*UCP)'\s*\|\|\s*'", "")
 
   return tmp
 }
@@ -226,10 +226,10 @@ ConvertFrom_VisualBasic(input)
   tmp := StrReplace(tmp, '""', '"')
 
   ; Remove line continuation underscores preceded by whitespace and followed by newline
-  tmp := RegExReplace(tmp, "\s+_\r?\n\s*", "")
+  tmp := RegExReplace(tmp, "(*UCP)\s+_\r?\n\s*", "")
 
   ; Normalize whitespace around concatenation operators
-  tmp := RegExReplace(tmp, "\s*&\s*", " & ")
+  tmp := RegExReplace(tmp, "(*UCP)\s*&\s*", " & ")
 
   tmp := StrReplace(tmp, '" & vbCrLf & "', "`r`n")
   tmp := StrReplace(tmp, '" & vbCr & "', "`r")
@@ -241,7 +241,7 @@ ConvertFrom_VisualBasic(input)
   tmp := StrReplace(tmp, '" & vbNullChar & "', Chr(0))
 
   ; Remove remaining quote wrappers and concatenation operators between literals
-  tmp := RegExReplace(tmp, '"\s*&\s*"', "")
+  tmp := RegExReplace(tmp, '(*UCP)"\s*&\s*"', "")
 
   return tmp
 }
@@ -260,7 +260,7 @@ ConvertFrom_Excel(input)
   tmp := StrReplace(tmp, '""', '"')
 
   ; Normalize whitespace around concatenation operators
-  tmp := RegExReplace(tmp, "\s*&\s*", " & ")
+  tmp := RegExReplace(tmp, "(*UCP)\s*&\s*", " & ")
 
   tmp := StrReplace(tmp, '" & CHAR(13) & CHAR(10) & "', "`r`n")
   tmp := StrReplace(tmp, '" & CHAR(13) & "', "`r")
@@ -272,7 +272,7 @@ ConvertFrom_Excel(input)
   tmp := StrReplace(tmp, '" & CHAR(0) & "', Chr(0))
 
   ; Remove remaining quote wrappers and concatenation operators between literals
-  tmp := RegExReplace(tmp, '"\s*&\s*"', "")
+  tmp := RegExReplace(tmp, '(*UCP)"\s*&\s*"', "")
 
   return tmp
 }

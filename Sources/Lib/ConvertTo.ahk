@@ -26,7 +26,7 @@ ConvertTo_String(input, separator := "`n")
 ConvertTo_Csv(columns*) => Enumerable_Join(Stream(columns).ToArray(column => String_Enclose(StrReplace(column, '"', '""'))), ",")
 /**
  * @param {String} input
- * @param {String} from
+ * @param {String} [from="markdown"]
  * @returns {String}
  */
 ConvertTo_Html(input, from := "markdown")

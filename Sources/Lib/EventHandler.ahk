@@ -22,11 +22,11 @@ HandleClipboardChange(dataType)
       return
     default:
       try
-        suffix := StrLower(RegExReplace(WinGetProcessName("A"), "\s+"))
+        suffix := StrLower(RegExReplace(WinGetProcessName("A"), "(*UCP)\s+"))
       catch as ex
         Log_Error(ex)
       name := Path_Combine(A_Temp, A_Now (suffix == "" ? "" : "." suffix) ".clip")
-      FileAppend(ClipboardAll(), name)
+      FileAppend(ClipboardAll(), name, "RAW")
       Log_Trace("Saved", name, FileGetSize(name))
   }
 }

@@ -117,7 +117,7 @@ Document_ExtractLinks(html)
     a := anchors.item(A_Index - 1)
     if !(a.protocol ~= "^(?:https?|file):$")
       continue
-    text := Trim(a.innerText)
+    text := RegExReplace(a.innerText, "(*UCP)^\s+|\s+$")
     if !text
       text := a.href
     links.Push({ href: a.href, text: text, title: a.title, target: a.target })

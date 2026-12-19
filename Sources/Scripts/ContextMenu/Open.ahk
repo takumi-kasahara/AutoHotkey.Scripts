@@ -157,14 +157,11 @@ ContextMenu_OpenPath(path, depth := 0)
 ContextMenu_AddActions(ctx, targets)
 {
   static terminal := Config_Get("Path", "TERMINAL")
-  static bash := Reg_GitBash()
   static wsl := Path_Resolve("wsl.exe")
   static find := Reg_Find()
   suffix := targets.Length > 1 ? " (" targets.Length ")" : ""
   if terminal !== ""
     ctx.Add("Open with Terminal" suffix, (xs => Stream(xs).Each(x => Open(terminal, x))).Bind(targets), A_ComSpec)
-  if bash !== ""
-    ctx.Add("Open with Git Bash" suffix, (xs => Stream(xs).Each(x => Open(bash ' "--cd={}"', x))).Bind(targets), Reg_GitBashIcon())
   if wsl !== ""
     ctx.Add("Open with WSL" suffix, (xs => Stream(xs).Each(x => Open(wsl ' --cd "{}"', x))).Bind(targets), wsl)
   if find !== ""

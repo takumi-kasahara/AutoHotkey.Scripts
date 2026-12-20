@@ -17,7 +17,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
         "-Path",
         "${workspaceFolder}\\Sources\\Build.ahk"
       ],
@@ -27,23 +27,6 @@
         "isDefault": true
       },
       "dependsOn": ["preproc"]
-    },
-    {
-      "label": "run",
-      "type": "shell",
-      "command": "cmd.exe",
-      "args": [
-        "/D",
-        "/E:ON",
-        "/V:OFF",
-        "/S",
-        "/C",
-        "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
-        "-Path",
-        "${file}"
-      ],
-      "problemMatcher": []
     },
     {
       "label": "preproc",
@@ -56,12 +39,50 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\autohotkey\\scripts\\run.cmd",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
         "-Path",
         "${workspaceFolder}\\Sources\\Preproc.ahk"
       ],
       "problemMatcher": [],
       "hide": true
+    },
+    {
+      "label": "run",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
+        "-Path",
+        "${file}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\autohotkey\\scripts\\Run.cmd",
+        "-Path",
+        "Tests"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
     }
   ]
 }

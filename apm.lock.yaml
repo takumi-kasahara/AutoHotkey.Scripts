@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.39.4
+apm_version: 0.42.0
 manifest_targets:
   - copilot
 dependencies:
@@ -7,7 +7,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: autohotkey
     host: github.com
-    resolved_commit: a463b5aeb41bdf30548ec5e62cbd23f4141bd6db
+    resolved_commit: 8ef1086728e761dec23802927efeca6d155430c1
     version: unknown
     virtual_path: .apm/skills/autohotkey
     is_virtual: true
@@ -16,16 +16,16 @@ dependencies:
       - .agents/skills/autohotkey
       - .agents/skills/autohotkey/LICENSE
       - .agents/skills/autohotkey/SKILL.md
-      - .agents/skills/autohotkey/scripts/run.cmd
-      - .agents/skills/autohotkey/scripts/run.ps1
-      - .agents/skills/autohotkey/scripts/run.ps1.md
+      - .agents/skills/autohotkey/scripts/Run.cmd
+      - .agents/skills/autohotkey/scripts/Run.ps1
+      - .agents/skills/autohotkey/scripts/Run.ps1.md
     deployed_file_hashes:
       .agents/skills/autohotkey/LICENSE: sha256:3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
       .agents/skills/autohotkey/SKILL.md: sha256:3e1ded8a8dd3ca6c4a2bb738af8a7363f8b5a13f017dae7db3cad56477667b93
-      .agents/skills/autohotkey/scripts/run.cmd: sha256:d8298130f9ee65f8df019efa2691fe9de1b4f4305ace55fe9430a52d408fa110
-      .agents/skills/autohotkey/scripts/run.ps1: sha256:b6718322f8e7790e21d1e312089a4c16230f7613a24a427e1c3752237e349769
-      .agents/skills/autohotkey/scripts/run.ps1.md: sha256:ac96c2b12db594d97f0d236e038e72ed0cdae71caf71f3d2d84853b9c84e125e
-    content_hash: sha256:264faf5b8bbc88ef0193680af62c59f060c1307387dfd92ebdc12163b85e130d
+      .agents/skills/autohotkey/scripts/Run.cmd: sha256:d8298130f9ee65f8df019efa2691fe9de1b4f4305ace55fe9430a52d408fa110
+      .agents/skills/autohotkey/scripts/Run.ps1: sha256:72a41c9e27a37464a3dbf57ebe3f385b957b58c31a0729579e723732224cde4b
+      .agents/skills/autohotkey/scripts/Run.ps1.md: sha256:ded93f5df42c34181a92d442271879d252de7adb1f450fae96c077436eb48064
+    content_hash: sha256:3cea75187cac0b3369ad5c5e28f2c28716b9c12cbe1bb84fd045f124b91860d3
     carried_licenses:
       - path: LICENSE
         source: LICENSE
@@ -60,7 +60,7 @@ deployments:
     content_hash: sha256:3e1ded8a8dd3ca6c4a2bb738af8a7363f8b5a13f017dae7db3cad56477667b93
   - kind: project-relative
     target: copilot
-    value: .agents/skills/autohotkey/scripts/run.cmd
+    value: .agents/skills/autohotkey/scripts/Run.cmd
     runtime: null
     scope: project
     owners:
@@ -69,19 +69,19 @@ deployments:
     content_hash: sha256:d8298130f9ee65f8df019efa2691fe9de1b4f4305ace55fe9430a52d408fa110
   - kind: project-relative
     target: copilot
-    value: .agents/skills/autohotkey/scripts/run.ps1
+    value: .agents/skills/autohotkey/scripts/Run.ps1
     runtime: null
     scope: project
     owners:
       - takumi-kasahara/dotfiles/.apm/skills/autohotkey
     active_owner: takumi-kasahara/dotfiles/.apm/skills/autohotkey
-    content_hash: sha256:b6718322f8e7790e21d1e312089a4c16230f7613a24a427e1c3752237e349769
+    content_hash: sha256:72a41c9e27a37464a3dbf57ebe3f385b957b58c31a0729579e723732224cde4b
   - kind: project-relative
     target: copilot
-    value: .agents/skills/autohotkey/scripts/run.ps1.md
+    value: .agents/skills/autohotkey/scripts/Run.ps1.md
     runtime: null
     scope: project
     owners:
       - takumi-kasahara/dotfiles/.apm/skills/autohotkey
     active_owner: takumi-kasahara/dotfiles/.apm/skills/autohotkey
-    content_hash: sha256:ac96c2b12db594d97f0d236e038e72ed0cdae71caf71f3d2d84853b9c84e125e
+    content_hash: sha256:ded93f5df42c34181a92d442271879d252de7adb1f450fae96c077436eb48064

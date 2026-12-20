@@ -72,7 +72,7 @@ class Url_Tests extends Test
   Url_Download_HttpScheme_1()
   {
     folder := Reg_FolderDescriptions("Downloads")
-    name := "example_" A_Now ".html"
+    name := "example." A_Now ".html"
     path := Path_Combine(folder, name)
     try
     {
@@ -86,7 +86,7 @@ class Url_Tests extends Test
   Url_Download_HttpScheme_2()
   {
     folder := Reg_FolderDescriptions("Downloads")
-    name := "jsonplaceholder_" A_Now ".json"
+    name := "jsonplaceholder." A_Now ".json"
     path := Path_Combine(folder, name)
     try
     {

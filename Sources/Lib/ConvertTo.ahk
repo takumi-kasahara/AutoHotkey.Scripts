@@ -23,7 +23,7 @@ ConvertTo_String(input, separator := "`n")
  * @param {String*} columns
  * @returns {String}
  */
-ConvertTo_Csv(columns*) => Enumerable_Join(Stream(columns).ToArray(column => String_Enclose(StrReplace(column, '"', '""'))), ",")
+ConvertTo_Csv(columns*) => Enumerable_Join(Stream(columns).ToArray(column => String_Enclose(RegExReplace(StrReplace(column, '"', '""'), "\R", "`r"))), ",")
 /**
  * @param {String} input
  * @param {String} [from="markdown"]

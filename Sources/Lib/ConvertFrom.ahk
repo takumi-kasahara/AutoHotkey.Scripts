@@ -129,7 +129,7 @@ ConvertFrom_PowerShell(input)
     return StrReplace(matched[1], "''", "'")
 
   ; Remove line continuation backticks followed by newline
-  tmp := RegExReplace(tmp, "(*UCP)``\r?\n\s*", "")
+  tmp := RegExReplace(tmp, "(*UCP)``\R\s*", "")
 
   ; Normalize whitespace around concatenation operators
   tmp := RegExReplace(tmp, "(*UCP)\s*\+\s*", " + ")
@@ -226,7 +226,7 @@ ConvertFrom_VisualBasic(input)
   tmp := StrReplace(tmp, '""', '"')
 
   ; Remove line continuation underscores preceded by whitespace and followed by newline
-  tmp := RegExReplace(tmp, "(*UCP)\s+_\r?\n\s*", "")
+  tmp := RegExReplace(tmp, "(*UCP)\s+_\R\s*", "")
 
   ; Normalize whitespace around concatenation operators
   tmp := RegExReplace(tmp, "(*UCP)\s*&\s*", " & ")

@@ -16,14 +16,14 @@ This repository is a collection of scripts for AutoHotkey v2. Below are the main
 
 1. [Lib.ahk](./Sources/Lib.ahk) and [Modules.ahk](./Sources/Modules.ahk) are common include files.
    - If you add or remove files in [Sources/](./Sources), run [Preproc.ahk](./Sources/Preproc.ahk) to rebuild includes.
-2. Run tests from [run.cmd](./.agents/skills/autohotkey/scripts/run.cmd):
+2. Run tests from [Run.cmd](./.agents/skills/autohotkey/scripts/Run.cmd):
 
 ```bat
-".agents\skills\autohotkey\scripts\run.cmd" -Path "Script.ahk"
+".agents\skills\autohotkey\scripts\Run.cmd" -Path "Script.ahk"
 ```
 
 ```powershell
-& '.\.agents\skills\autohotkey\scripts\run.cmd' -Path '.\Script.ahk'
+& '.\.agents\skills\autohotkey\scripts\Run.cmd' -Path '.\Script.ahk'
 ```
 
 ## Coding Guidelines

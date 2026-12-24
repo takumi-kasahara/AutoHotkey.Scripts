@@ -401,7 +401,7 @@ Gui_WindowResize(id := "A")
   heightEditY := heightTextY + LABEL_HEIGHT
   buttonY := heightEditY + CONTROL_HEIGHT + ROW_GAP
 
-  myGui := Gui(, "Resize Window")
+  myGui := Gui(, WinGetProcessName(id))
   myGui.Opt("-MinimizeBox -MaximizeBox")
 
   myGui.AddText(Format("x{} y{} w{} h{}", CONTROL_X, widthTextY, CONTROL_WIDTH, LABEL_HEIGHT), "Width:")

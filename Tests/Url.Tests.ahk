@@ -71,7 +71,7 @@ class Url_Tests extends Test
   }
   Url_Download_HttpScheme_1()
   {
-    folder := Reg_FolderDescriptions("Downloads")
+    folder := A_Temp
     name := "example." A_Now ".html"
     path := Path_Combine(folder, name)
     try
@@ -85,7 +85,7 @@ class Url_Tests extends Test
   }
   Url_Download_HttpScheme_2()
   {
-    folder := Reg_FolderDescriptions("Downloads")
+    folder := A_Temp
     name := "jsonplaceholder." A_Now ".json"
     path := Path_Combine(folder, name)
     try
@@ -99,7 +99,7 @@ class Url_Tests extends Test
   }
   Url_Download_FileScheme()
   {
-    Assert_Throws(() => Url_Download(Path_ToURL(A_ScriptFullPath), Reg_FolderDescriptions("Downloads"), "example.txt"), Error)
+    Assert_Throws(() => Url_Download(Path_ToURL(A_ScriptFullPath), A_Temp, "example.txt"), Error)
   }
   Url_GetTitle_HttpScheme()
   {

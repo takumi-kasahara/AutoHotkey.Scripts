@@ -570,7 +570,7 @@ Url_DecodeResponseBodyWith(body, charset)
     fs.Close()
 }
 /**
- * @see {@link https://learn.microsoft.com/ja-jp/windows/win32/winhttp/winhttprequestoption}
+ * @see {@link https://learn.microsoft.com/en-us/windows/win32/winhttp/winhttprequestoption}
  * @param {String} url
  * @returns {{ href: String, text: String }}
  */
